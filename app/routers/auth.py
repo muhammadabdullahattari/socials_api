@@ -30,7 +30,7 @@ def profile(current_user: User = Depends(get_current_user)):
     return current_user
 
 
-@router.put("/{user_id}", response_model=UserResponse)
+
 @router.put("/profile", response_model=UserResponse)
 def update_profile(
     updated_user: UserUpdate,
@@ -59,31 +59,23 @@ def patch_profile(
     return current_user
         
 @router.delete(
-    "/{user_id}",
+    "/profile",
     status_code=status.HTTP_204_NO_CONTENT
 )
 def delete_user(
-    user_id: int,
     current_user = Depends(get_current_user),
     db: Session = Depends(get_db)
 ):
 
-    stmt = select(User).where(
-        User.id == user_id
-    )
-
-    user = db.scalars(stmt).first()
-
-    if user is None:
+    if current_user is None:
 
         raise HTTPException(
             status_code=status.HTTP_404_NOT_FOUND,
             detail="User not found"
         )
 
-    db.delete(user)
-
     try:
+        db.delete(current_user)
         db.commit()
         
     except SQLAlchemyError:
