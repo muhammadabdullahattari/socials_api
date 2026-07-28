@@ -1,4 +1,4 @@
-from fastapi import APIRouter, Depends
+from fastapi import APIRouter, Depends, status
 from sqlalchemy.orm import Session
 from app.database import get_db
 from app.dependencies.auth import get_current_user
@@ -9,7 +9,7 @@ from app.services.post import create_post,get_posts,get_post,patch_post,delete_p
 
 router = APIRouter(prefix="/posts",tags=["Posts"])
 
-@router.post("/",response_model=PostResponse)
+@router.post("/",response_model=PostResponse, status_code=status.HTTP_201_CREATED)
 def create(post: PostCreate,db: Session = Depends(get_db),current_user: User = Depends(get_current_user)):
     
     return create_post(db,post, current_user)

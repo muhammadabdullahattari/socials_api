@@ -53,9 +53,11 @@ def delete_comment(comment_id: int,db: Session,current_user: User):
 
     if not comment:
         raise HTTPException(status_code=404,detail="Comment not found")
+    
+    post = db.scalar(select(Post).where(Post.id == comment.post_id))
 
-    if comment.owner_id != current_user.id:
-        raise HTTPException(status_code=403,detail="You can only delete your own comment.")
+    if comment.owner_id != current_user.id  and post.owner_id != current_user.id :
+        raise HTTPException(status_code=403,detail="You are not authorized to delete this comment.")
 
     db.delete(comment)
     db.commit()

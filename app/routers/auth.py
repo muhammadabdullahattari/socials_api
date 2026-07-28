@@ -14,11 +14,9 @@ from fastapi.security import OAuth2PasswordRequestForm
 router = APIRouter(prefix="/auth", tags=["Authentication"])
 
 
-@router.post("/signup",response_model=UserResponse,status_code=201)
+@router.post("/signup",response_model=UserResponse, status_code=status.HTTP_201_CREATED)
 def signup(user: UserCreate , db: Session = Depends(get_db)):
-    
-    print(len(user.password))
-    return create_user(db, user)
+        return create_user(db, user)
 
 @router.post("/login",response_model=Token)
 def login(form_data: OAuth2PasswordRequestForm = Depends() ,db: Session = Depends(get_db)):
